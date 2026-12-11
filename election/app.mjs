@@ -21,7 +21,7 @@ try {
   const preferred = sessionStorage.getItem('ncpda-election-language') ?? localStorage.getItem('ncpda-language');
   if (preferred === 'en' || preferred === 'bn') language = preferred;
 } catch {
-  // The demo works when storage is disabled.
+  // Testing still works when storage is disabled.
 }
 
 let clock = createElectionClock();
@@ -171,7 +171,7 @@ function setStatus(next, minutes) {
   if (next === 'open') {
     if (!canStart() || !clock.start(minutes)) return;
     invitations = setup.voters.map((_, index) => ({
-      username: index === 0 ? 'demo-voter' : `demo-voter-${index + 1}`,
+      username: index === 0 ? 'test-voter' : `test-voter-${index + 1}`,
       password: window.crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, '0'),
     }));
   } else if (next === 'closed') {
@@ -243,8 +243,8 @@ function renderChrome(current) {
     ['help', t('Help', 'সহায়তা')],
   ];
   document.documentElement.lang = language;
-  document.title = t('Election rehearsal | NCP Diaspora Alliance Germany',
-    'নির্বাচনী মহড়া | এনসিপি ডায়াসপোরা অ্যালায়েন্স জার্মানি');
+  document.title = t('Election Portal | NCP Diaspora Alliance Germany',
+    'নির্বাচন পোর্টাল | এনসিপি ডায়াসপোরা অ্যালায়েন্স জার্মানি');
   skipLink.textContent = t('Skip to content', 'মূল বিষয়বস্তুতে যান');
 
   header.innerHTML = `
@@ -277,8 +277,8 @@ function renderChrome(current) {
   });
   notice.innerHTML = `
     <div class="shell notice-content">
-      <p><strong>${t('Demo only', 'শুধু ডেমো')}</strong>
-        <span>${t('Use sample data. This site sends no email.', 'নমুনা তথ্য ব্যবহার করুন। এখান থেকে ইমেইল যায় না।')}</span></p>
+      <p><strong class="test-environment-label">${t('Test environment', 'পরীক্ষামূলক সাইট')}</strong>
+        <span>${t('Use sample data in one browser tab. Email delivery is off.', 'একই ট্যাবে নমুনা তথ্য দিয়ে পরীক্ষা করুন। এখান থেকে ইমেইল যায় না।')}</span></p>
       <a href="${pageHref('committee')}"${current === 'committee' ? ' aria-current="page"' : ''}>
         ${t('Admin & observers', 'অ্যাডমিন ও পর্যবেক্ষক')} <span aria-hidden="true">→</span>
       </a>
@@ -329,18 +329,18 @@ function julyLinks() {
 function home() {
   const { status, startedAt, deadlineAt, endedAt, closeReason } = clock.read();
   const content = {
-    upcoming: ['committee', t('Set up the demo', 'ডেমো সেটআপ করুন'),
-      t('Set up a sample election, try voting online and follow the count in this browser.',
-        'নমুনা নির্বাচন সেটআপ করুন, অনলাইনে ভোট দিন আর এই ব্রাউজারেই ভোটের হিসাব দেখুন।')],
-    open: ['vote', voter.isAccepted() ? t('View receipt', 'ভোটের রসিদ দেখুন') : t('Try voting', 'ভোট দিয়ে দেখুন'),
-      t('Open your sample invitation, choose a candidate for each position and submit your vote.',
-        'নমুনা আমন্ত্রণ খুলুন, প্রতি পদের জন্য একজনকে বেছে নিন আর ভোট জমা দিন।')],
+    upcoming: ['committee', t('Set up a test election', 'পরীক্ষার জন্য ভোট সেটআপ করুন'),
+      t('Set up a test election, cast a ballot and check the count in this browser.',
+        'পরীক্ষার জন্য ভোট সেটআপ করুন, ভোট দিন আর একই ট্যাবে হিসাব দেখুন।')],
+    open: ['vote', voter.isAccepted() ? t('View receipt', 'ভোটের রসিদ দেখুন') : t('Sign in to vote', 'ভোট দিতে লগইন করুন'),
+      t('Use your test invitation to sign in, choose one person per position and submit your ballot.',
+        'পরীক্ষার আমন্ত্রণ দিয়ে লগইন করুন, প্রতি পদে একজনকে বেছে নিন আর ভোট জমা দিন।')],
     closed: ['live', t('See the count', 'ভোটের হিসাব দেখুন'),
       t('Voting has ended. The committee can check the tally and publish the result.',
         'ভোট শেষ। এবার কমিটি হিসাব মিলিয়ে ফল প্রকাশ করতে পারবে।')],
     certified: ['live', t('View results', 'ফল দেখুন'),
-      t('The sample results are ready. See the count for each position.',
-        'নমুনা ফল প্রকাশ হয়েছে। কোন পদে কে কত ভোট পেয়েছেন, দেখুন।')],
+      t('The test results are ready. See the count for each position.',
+        'পরীক্ষার ফল প্রকাশ হয়েছে। কোন পদে কে কত ভোট পেয়েছেন, দেখুন।')],
   };
   const [destination, label, description] = content[status];
   return `
@@ -422,19 +422,19 @@ function candidatePage() {
   const contests = getContests();
   const { status } = clock.read();
   return `<section class="shell interior">
-    ${pageIntro(t('Candidates by position', 'কোন পদে কে প্রার্থী'), t('The demo shows each candidate with the same layout.',
-      'ডেমোতে সব প্রার্থীকে একইভাবে দেখানো হয়েছে।'))}
+    ${pageIntro(t('Candidates by position', 'কোন পদে কে প্রার্থী'), t('View the candidates listed for this test election.',
+      'এই পরীক্ষার ভোটে কোন পদে কে প্রার্থী, দেখুন।'))}
     ${contests.length ? contestCards(contests, false)
-      : `<p class="inline-note">${t('Add the sample candidate list from the admin page.', 'অ্যাডমিন পাতা থেকে নমুনা প্রার্থী তালিকা যোগ করুন।')}</p>`}
-    ${status === 'open' ? `<a class="button button-primary interior-action" href="${pageHref('vote')}">${t('Try voting', 'ভোট দিয়ে দেখুন')} <span aria-hidden="true">→</span></a>` : ''}
+      : `<p class="inline-note">${t('Load a test candidate list from the admin workspace.', 'অ্যাডমিন পাতা থেকে পরীক্ষার প্রার্থী তালিকা যোগ করুন।')}</p>`}
+    ${status === 'open' ? `<a class="button button-primary interior-action" href="${pageHref('vote')}">${t('Sign in to vote', 'ভোট দিতে লগইন করুন')} <span aria-hidden="true">→</span></a>` : ''}
   </section>`;
 }
 
 function rulesPage() {
   const sections = [
     [t('Who can vote', 'কারা ভোট দিতে পারবেন'), t(
-      'Each person on the voter list gets one invitation and can cast one ballot. This demo uses sample voters.',
-      'তালিকায় থাকা প্রত্যেকে একটি আমন্ত্রণ পাবেন আর একবার ভোট দিতে পারবেন। এই ডেমোতে নমুনা ভোটার ব্যবহার করা হয়েছে।')],
+      'Each person on the voter list gets one invitation and can cast one ballot. This test uses sample voters.',
+      'তালিকায় থাকা প্রত্যেকে একটি আমন্ত্রণ পাবেন আর একবার ভোট দিতে পারবেন। এই পরীক্ষায় নমুনা ভোটার ব্যবহার করা হয়েছে।')],
     [t('How to vote', 'যেভাবে ভোট দেবেন'), t(
       'Choose one person per position, agree to the notice, then check your choices and submit. To try another sample vote in this tab, use the next invitation from your receipt.',
       'প্রতি পদে একজনকে বেছে নিন। সম্মতি দিয়ে পছন্দগুলো মিলিয়ে ভোট জমা দিন। আরেকটি নমুনা ভোট দিতে রসিদের পাতা থেকে পরের আমন্ত্রণ ব্যবহার করুন।')],
@@ -442,14 +442,14 @@ function rulesPage() {
       `Voting lasts ${DEFAULT_VOTING_MINUTES} minutes by default. The super admin can close it early. The invitation works once within ${INVITATION_MINUTES} minutes. Once signed in, you can vote until the polls close.`,
       `সাধারণত ভোট চলবে ${number(DEFAULT_VOTING_MINUTES)} মিনিট। সুপার অ্যাডমিন চাইলে আগেই ভোট বন্ধ করতে পারবেন। আমন্ত্রণ দেওয়ার পর ${number(INVITATION_MINUTES)} মিনিটের মধ্যে একবার লগইন করা যাবে। লগইন হয়ে গেলে ভোট বন্ধ হওয়ার আগ পর্যন্ত ভোট দিতে পারবেন।`)],
     [t('Who sees your choice', 'আপনার ভোট কে দেখতে পাবেন?'), t(
-      'In the planned election, only the super admin receives your name and choices by email. This demo sends no messages and keeps only sample totals in memory.',
-      'আসল নির্বাচনে আপনার নাম আর আপনি কাকে ভোট দেন, শুধু সুপার অ্যাডমিন ইমেইলে পাবেন। এই ডেমোতে ইমেইল যায় না। শুধু নমুনা ভোটের মোট হিসাব এই ট্যাবে থাকে।')],
+      'In the planned election, only the super admin receives your name and choices by email. This test sends no email and keeps only test totals in memory.',
+      'আসল নির্বাচনে আপনার নাম আর আপনি কাকে ভোট দেন, শুধু সুপার অ্যাডমিন ইমেইলে পাবেন। এই পরীক্ষায় ইমেইল যায় না। ভোটের মোট হিসাব শুধু এই ট্যাবে থাকে।')],
     [t('When results appear', 'ফল কখন দেখবেন?'), t(
       'The live page shows the sample count. The count becomes final once the super admin checks and publishes it.',
-      'ভোটের হিসাব পাতায় ডেমোর ভোটের সংখ্যা দেখা যায়। সুপার অ্যাডমিন হিসাব মিলিয়ে প্রকাশ করলে সেটাই চূড়ান্ত ফল।')],
+      'ভোটের হিসাব পাতায় পরীক্ষার ভোট দেখা যায়। সুপার অ্যাডমিন হিসাব মিলিয়ে প্রকাশ করলে সেটাই পরীক্ষার চূড়ান্ত ফল।')],
   ];
   return `<section class="shell interior">
-    ${pageIntro(t('Election rules', 'ভোটের নিয়ম'), t('What to expect in the online demo.', 'অনলাইন ডেমোতে কীভাবে ভোট দেবেন, দেখে নিন।'))}
+    ${pageIntro(t('Election rules', 'ভোটের নিয়ম'), t('How the online test works.', 'অনলাইনে পরীক্ষার ভোট কীভাবে চলে, দেখে নিন।'))}
     <div class="reading-list">
       ${sections.map(([title, copy]) => `<section><h2>${title}</h2><p>${copy}</p></section>`).join('')}
     </div>
@@ -459,20 +459,20 @@ function rulesPage() {
 function helpPage() {
   const items = [
     [t('Where is my invitation?', 'আমন্ত্রণ কোথায় পাব?'), t(
-      'Once voting opens, choose “Use demo invitation” on the voting page to fill in the sample username and password.',
-      'ভোট চালু হলে ভোটের পাতায় “নমুনা আমন্ত্রণ ব্যবহার করুন” চাপুন। নমুনা ইউজারনেম ও পাসওয়ার্ড নিজে থেকেই বসে যাবে।')],
+      'Once voting opens, choose “Use test invitation” on the voting page to fill in the sample username and password.',
+      'ভোট চালু হলে ভোটের পাতায় “পরীক্ষার আমন্ত্রণ ব্যবহার করুন” চাপুন। নমুনা ইউজারনেম ও পাসওয়ার্ড নিজে থেকেই বসে যাবে।')],
     [t('How do I know my vote went through?', 'আমার ভোট জমা হয়েছে কি না বুঝব কীভাবে?'), t(
       'You will see a receipt after submitting. You can reopen it from the home page while this tab stays open.',
       'ভোট জমা হলে রসিদ দেখাবে। এই ট্যাব খোলা থাকলে শুরুর পাতা থেকে রসিদটা আবার দেখতে পারবেন।')],
     [t('How do I change language?', 'ভাষা কীভাবে বদলাব?'), t(
       'Choose English or বাংলা in the header. Your current step and choices stay the same.',
       'ওপর থেকে English বা বাংলা বেছে নিন। এতে আপনার পছন্দ বা ভোটের ধাপ বদলাবে না।')],
-    [t('Can I try the full process again?', 'পুরো ডেমো আবার চালাতে পারব?'), t(
-      'Open the admin page to restart the demo. Refreshing the page also resets it.',
-      'অ্যাডমিন পাতা থেকে ডেমো আবার শুরু করতে পারবেন। পাতা রিফ্রেশ করলেও ডেমো শুরু থেকে চালু হবে।')],
+    [t('Can I try the full process again?', 'পুরো পরীক্ষা আবার চালাতে পারব?'), t(
+      'Open the admin workspace and select Reset test election. Refreshing also clears the test in this tab.',
+      'অ্যাডমিন পাতায় গিয়ে পরীক্ষার ভোট আবার শুরু করুন। পাতা রিফ্রেশ করলেও এই ট্যাবের পরীক্ষা মুছে যাবে।')],
   ];
   return `<section class="shell interior">
-    ${pageIntro(t('Voting help', 'ভোট দিতে সাহায্য'), t('Common questions about the demo.', 'ডেমো নিয়ে সাধারণ প্রশ্নের উত্তর।'))}
+    ${pageIntro(t('Voting help', 'ভোট দিতে সাহায্য'), t('Common questions about testing the portal.', 'পোর্টাল পরীক্ষা করার সময় যেসব প্রশ্ন আসতে পারে।'))}
     <div class="faq-list">
       ${items.map(([question, answer]) => `<details><summary>${question}</summary><p>${answer}</p></details>`).join('')}
     </div>
@@ -487,19 +487,19 @@ function livePage(resultsOnly = false) {
   if (resultsOnly && !showResults) {
     return `<section class="shell interior">
       ${pageIntro(t('Election results', 'ভোটের ফল'), t(
-        'The final demo results appear here after the super admin checks and publishes them.',
+        'The final test results appear here after the super admin checks and publishes them.',
         'সুপার অ্যাডমিন হিসাব মিলিয়ে প্রকাশ করলে এখানে চূড়ান্ত ফল দেখা যাবে।'))}
       <a class="button button-secondary" href="${livePath}">${t('See live count', 'ভোটের হিসাব দেখুন')}</a>
     </section>`;
   }
 
   return `<section class="shell interior">
-    ${pageIntro(showResults ? t('Final demo results', 'ডেমোর চূড়ান্ত ফল') : t('Live count', 'ভোটের হিসাব'),
+    ${pageIntro(showResults ? t('Final test results', 'পরীক্ষার চূড়ান্ত ফল') : t('Live count', 'ভোটের হিসাব'),
       t('Sample totals for this tab.', 'এই ট্যাবের নমুনা ভোটের হিসাব।'))}
     <div class="live-layout">
       <div class="live-contests">
         ${contests.length ? contestCards(contests, status !== 'upcoming')
-          : `<p class="inline-note">${t('Candidate cards appear when the demo list is added.', 'নমুনা তালিকা যোগ করলে প্রার্থীদের দেখা যাবে।')}</p>`}
+          : `<p class="inline-note">${t('Candidates appear after a test list is loaded.', 'নমুনা তালিকা যোগ করলে প্রার্থীদের দেখা যাবে।')}</p>`}
       </div>
       <aside class="live-summary" aria-labelledby="turnout-heading">
         ${statusMark(status)}
@@ -514,8 +514,8 @@ function livePage(resultsOnly = false) {
             : t('Closed at the deadline', 'সময় শেষ হওয়ায় ভোট বন্ধ হয়েছে'), endedAt, false)}
         </ol>`}
         <p class="live-summary-note">${showResults
-          ? t('This demo result has been published.', 'ডেমোর ফল প্রকাশ হয়েছে।')
-          : t('These figures are from the demo. Final results appear after the count is checked.', 'এগুলো ডেমোর হিসাব। হিসাব মিলিয়ে চূড়ান্ত ফল প্রকাশ করা হবে।')}</p>
+          ? t('The test results have been published.', 'পরীক্ষার ফল প্রকাশ হয়েছে।')
+          : t('These totals are from this browser tab. Results are final once published.', 'এই হিসাব শুধু এই ট্যাবের। ফল প্রকাশ হলে চূড়ান্ত হিসাব দেখা যাবে।')}</p>
       </aside>
     </div>
   </section>`;

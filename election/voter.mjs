@@ -51,10 +51,10 @@ export function createVoterFlow({
     const titleElement = node('h1', 'voter-heading', title);
     titleElement.tabIndex = -1;
     card.append(
-      node('p', 'voter-kicker', t('Voting rehearsal', 'ভোটের ডেমো')),
+      node('p', 'voter-kicker', t('Election test', 'পরীক্ষামূলক নির্বাচন')),
       titleElement,
-      node('p', 'voter-copy', copy),
     );
+    if (copy) card.append(node('p', 'voter-copy', copy));
     return titleElement;
   }
 
@@ -99,19 +99,19 @@ export function createVoterFlow({
           ? t('Invitation expired', 'আমন্ত্রণের মেয়াদ শেষ')
           : t('Invitation pending', 'আমন্ত্রণ এখনো দেওয়া হয়নি'),
         invitation
-          ? t(`Demo credentials can be used within ${minutes} minutes of issue.`,
-            `নমুনা ব্যবহারকারীর নাম ও পাসওয়ার্ড দেওয়ার পর ${minutes} মিনিটের মধ্যে ব্যবহার করা যায়।`)
-          : t('Open the committee workspace to issue a demo invitation.',
-            'নমুনা আমন্ত্রণ পেতে অ্যাডমিন পাতা খুলুন।'));
+          ? t(`Sign-in details are valid for ${minutes} minutes after the invitation is issued.`,
+            `আমন্ত্রণ দেওয়ার পর ${minutes} মিনিটের মধ্যে সাইন ইন করতে হবে।`)
+          : t('Open the admin page to issue a test invitation.',
+            'পরীক্ষার আমন্ত্রণ দিতে অ্যাডমিন পাতা খুলুন।'));
       const actions = node('div', 'voter-actions');
       actions.append(backToHome(), openHelp());
       card.append(actions);
       return;
     }
 
-    heading(card, t('Open your demo invitation', 'নমুনা আমন্ত্রণ খুলুন'),
-      t(`Enter the one-time username and password from your sample invitation. The credentials are valid for ${minutes} minutes.`,
-        `নমুনা আমন্ত্রণে দেওয়া ব্যবহারকারীর নাম ও পাসওয়ার্ড লিখুন। এগুলো ${minutes} মিনিটের মধ্যে একবার ব্যবহার করা যায়।`));
+    heading(card, t('Sign in with your test invitation', 'পরীক্ষার আমন্ত্রণ দিয়ে সাইন ইন করুন'),
+      t(`Enter the username and password from your test invitation. You can use them once, within ${minutes} minutes.`,
+        `পরীক্ষার আমন্ত্রণে দেওয়া ব্যবহারকারীর নাম ও পাসওয়ার্ড লিখুন। ${minutes} মিনিটের মধ্যে এগুলো একবার ব্যবহার করতে পারবেন।`));
 
     const expiresAt = new Date(invitation.expiresAt);
     const deadline = node('p', 'voter-invitation-meta');
@@ -119,7 +119,7 @@ export function createVoterFlow({
       dateStyle: 'medium', timeStyle: 'medium', hourCycle: 'h23', timeZone: election.timeZone,
     }).format(expiresAt));
     time.dateTime = expiresAt.toISOString();
-    deadline.append(t('Invitation expires ', 'এই আমন্ত্রণ দিয়ে লগইন করা যাবে '), time,
+    deadline.append(t('Invitation expires ', 'এই আমন্ত্রণ দিয়ে সাইন ইন করা যাবে '), time,
       t(' (Berlin time).', ' পর্যন্ত (বার্লিন সময়)।'));
 
     const form = node('form', 'voter-form');
@@ -134,7 +134,7 @@ export function createVoterFlow({
 
     const signIn = node('button', 'button button-primary', t('Sign in', 'সাইন ইন করুন'));
     signIn.type = 'submit';
-    const fill = action(t('Use demo invitation', 'নমুনা আমন্ত্রণ ব্যবহার করুন'), 'button button-secondary', () => {
+    const fill = action(t('Use test invitation', 'পরীক্ষার আমন্ত্রণ ব্যবহার করুন'), 'button button-secondary', () => {
       if (Date.now() >= invitation.expiresAt || getStatus() !== 'open') {
         render(container);
         focusStep(container);
@@ -191,8 +191,8 @@ export function createVoterFlow({
 
   function disclosure() {
     const note = node('p', 'voter-privacy-note',
-      t('In the intended election, only the super admin receives your name and voting choices by email. This rehearsal sends no email.',
-        'আসল নির্বাচনে আপনি কাকে ভোট দেন, তা আপনার নামসহ শুধু সুপার অ্যাডমিনের ইমেইলে যাবে। এই ডেমো থেকে কোনো ইমেইল যায় না।'));
+      t('In the proposed live election, only the super admin would receive your name and voting choices by email. This test sends no email.',
+        'আসল নির্বাচনে আপনি কাকে ভোট দেন, তা আপনার নামসহ শুধু সুপার অ্যাডমিনের ইমেইলে যাবে। এই পরীক্ষায় কোনো ইমেইল পাঠানো হয় না।'));
     note.id = 'voter-disclosure';
     return note;
   }
@@ -241,8 +241,8 @@ export function createVoterFlow({
       updateReview();
     });
     acknowledgement.append(checkbox, node('span', '',
-      t('I agree that only the super admin would receive my name and voting choices.',
-        'আমি রাজি। আমার নাম আর আমি কাকে ভোট দিচ্ছি, শুধু সুপার অ্যাডমিন জানবেন।')));
+      t('I agree that only the super admin would receive my name and voting choices by email in a live election.',
+        'আমি রাজি। আসল নির্বাচনে আমার নাম আর আমি কাকে ভোট দিই, তা ইমেইলে শুধু সুপার অ্যাডমিন পাবেন।')));
     updateReview();
 
     form.addEventListener('submit', event => {
@@ -257,9 +257,9 @@ export function createVoterFlow({
   }
 
   function renderReview(card, container, contests) {
-    heading(card, t('Review your selection', 'পছন্দ মিলিয়ে নিন'),
-      t('Check the candidate you selected for each position before submitting your demo ballot.',
-        'ভোট জমা দেওয়ার আগে প্রতি পদের জন্য কাকে বেছে নিয়েছেন, দেখে নিন।'));
+    heading(card, t('Review your choices', 'পছন্দ মিলিয়ে নিন'),
+      t('Check your choice for each position before submitting your test vote.',
+        'পরীক্ষার ভোট জমা দেওয়ার আগে প্রতি পদে কাকে বেছে নিয়েছেন, দেখে নিন।'));
     const selected = chosenCandidates(contests);
     const summary = node('dl', 'voter-review');
     contests.forEach((contest, index) => {
@@ -272,7 +272,7 @@ export function createVoterFlow({
       summary.append(row);
     });
     const actions = node('div', 'voter-actions');
-    const cast = action(t('Cast demo ballot', 'নমুনা ভোট জমা দিন'), 'button button-primary', () => {
+    const cast = action(t('Submit test vote', 'পরীক্ষার ভোট জমা দিন'), 'button button-primary', () => {
       if (step !== 'review' || !cast.isConnected) return;
       const currentStatus = getStatus();
       const currentSelection = currentStatus === 'open' ? chosenCandidates(getContests()) : null;
@@ -293,7 +293,7 @@ export function createVoterFlow({
     });
     actions.append(
       cast,
-      action(t('Edit selection', 'পছন্দ পরিবর্তন করুন'), 'button button-secondary',
+      action(t('Edit choices', 'পছন্দ বদলান'), 'button button-secondary',
         () => changeStep('ballot', container)),
     );
     card.append(summary, disclosure(), actions);
@@ -301,12 +301,10 @@ export function createVoterFlow({
 
   function renderReceipt(card, container, status) {
     card.classList.add('voter-receipt');
-    heading(card, t('Your demo ballot was accepted', 'আপনার ভোট জমা হয়েছে'),
-      t('You have completed the voting rehearsal. The receipt confirms submission.',
-        'ডেমোতে আপনার ভোট গোনা হয়েছে।'));
+    heading(card, t('Your vote was recorded in this test', 'এই পরীক্ষায় আপনার ভোট জমা হয়েছে'));
     const actions = node('div', 'voter-actions');
     if (status === 'open' && hasNextInvitation?.()) {
-      actions.append(action(t('Vote with next demo invitation', 'পরের নমুনা আমন্ত্রণে ভোট দিন'),
+      actions.append(action(t('Vote with next test invitation', 'পরের পরীক্ষার আমন্ত্রণে ভোট দিন'),
         'button button-primary', () => changeStep('invitation', container)));
     }
     actions.append(backToHome(), openHelp());
@@ -325,8 +323,8 @@ export function createVoterFlow({
       ],
       unavailable: [
         t('Ballot unavailable', 'এখন ভোট দেওয়া যাচ্ছে না'),
-        t('Your submission was declined. Check the latest election status or get help.',
-          'আপনার ভোট জমা হয়নি। ভোট খোলা আছে কি না দেখুন বা সাহায্য নিন।'),
+        t('Your test vote could not be recorded. Check the election status or get help.',
+          'পরীক্ষার ভোটটি জমা হয়নি। ভোট চলছে কি না দেখুন বা সাহায্য নিন।'),
       ],
       empty: [
         t('Ballot unavailable', 'এখন ভোট দেওয়া যাচ্ছে না'),

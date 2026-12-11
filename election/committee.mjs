@@ -19,7 +19,7 @@ function importMessage(error, t, formatNumber) {
     scanned: t('The PDF contains an image. Export a PDF with selectable text.', 'পিডিএফে ছবি রয়েছে। লেখা নির্বাচন করা যায় এমন পিডিএফ তৈরি করুন।'),
     encrypted: t('Use a PDF that opens without a password.', 'পাসওয়ার্ড ছাড়া খোলা যায় এমন পিডিএফ ব্যবহার করুন।'),
     unsupported: t('Use a text PDF that follows the sample format.', 'নমুনার মতো পিডিএফ দিন, যার লেখা কপি করা যায়।'),
-    'too-large': t('The PDF is too large for this preview.', 'ডেমোর জন্য পিডিএফটি খুব বড়।'),
+    'too-large': t('The PDF is too large for this test.', 'এই পরীক্ষার জন্য পিডিএফটি খুব বড়।'),
     empty: t('The PDF has no data rows.', 'পিডিএফে কোনো নাম পাওয়া যায়নি।'),
   };
   const message = messages[error.code] ?? t('The PDF could not be read. Try a sample PDF.', 'পিডিএফটি পড়া যায়নি। একটি নমুনা পিডিএফ দিয়ে চেষ্টা করুন।');
@@ -32,17 +32,17 @@ function setupPanels(container, {
   t, formatNumber, setup, canEdit, canStart, setRoster, setObservers, loadSamples, setStatus,
 }) {
   const sampleButton = element('button', 'button button-secondary', [
-    t('Load sample setup', 'নমুনা তথ্য ব্যবহার করুন'),
+    t('Load test data', 'পরীক্ষার নমুনা তথ্য যোগ করুন'),
   ]);
   sampleButton.type = 'button';
   sampleButton.addEventListener('click', () => {
     if (canEdit() && !pendingImports.has(container)) loadSamples();
   });
   const heading = element('header', 'committee-setup-intro', [
-    element('h2', '', [t('Set up the rehearsal', 'ডেমো সেটআপ করুন')]),
+    element('h2', '', [t('Set up the test election', 'পরীক্ষামূলক নির্বাচনের প্রস্তুতি নিন')]),
     element('p', 'committee-note', [t(
-      'Use fictional data for this rehearsal. Start with the sample records or import the lists below.',
-      'ডেমোতে আসল তথ্য দেবেন না। নমুনা ব্যবহার করুন অথবা নিচে নিজের নমুনা PDF দিন।',
+      'Load the test data or upload PDFs with fictional names and contact details.',
+      'পরীক্ষার নমুনা তথ্য যোগ করুন অথবা কাল্পনিক নাম ও যোগাযোগের তথ্যসহ পিডিএফ আপলোড করুন।',
     )]),
     element('div', 'committee-actions', [sampleButton]),
   ]);
@@ -164,7 +164,7 @@ function setupPanels(container, {
   const confirmation = element('input');
   confirmation.type = 'checkbox';
   const start = element('button', 'button button-primary', [
-    t('Open demo voting', 'ডেমো ভোট চালু করুন'),
+    t('Start test voting', 'পরীক্ষামূলক ভোট শুরু করুন'),
   ]);
   start.type = 'button';
   const canLaunch = () => {
@@ -213,7 +213,7 @@ function setupPanels(container, {
         durationHelp,
         element('label', 'committee-checklist', [
           confirmation,
-          element('span', '', [t('I reviewed the sample voter list, candidates and observers.', 'আমি তালিকা আর পর্যবেক্ষকদের নাম মিলিয়ে দেখেছি।')]),
+          element('span', '', [t('I checked the voter list, candidates and observers.', 'আমি ভোটার তালিকা, প্রার্থী ও পর্যবেক্ষকদের তথ্য মিলিয়ে দেখেছি।')]),
         ]),
         element('p', 'committee-status', [canStart() ?
           t('All three setup steps are ready.', 'তিনটি ধাপই শেষ। এখন ভোট চালু করতে পারবেন।') :
@@ -240,13 +240,13 @@ export function renderCommittee(container, {
   const actions = {
     open: {
       next: 'closed',
-      button: t('Close demo voting', 'ডেমো ভোট বন্ধ করুন'),
-      check: t('I confirm the rehearsal voting window can close.', 'আমি এখন ভোট বন্ধ করতে চাই।'),
+      button: t('End voting', 'ভোটগ্রহণ শেষ করুন'),
+      check: t('I confirm that voting should end now.', 'আমি এখনই ভোটগ্রহণ শেষ করতে চাই।'),
     },
     closed: {
       next: 'certified',
-      button: t('Certify and publish sample results', 'নমুনা ফল প্রকাশ করুন'),
-      check: t('I completed the simulated tally and appeals review.', 'আমি ডেমোর ভোটের হিসাব আর আপিল মিলিয়ে দেখেছি।'),
+      button: t('Publish test results', 'পরীক্ষার ফল প্রকাশ করুন'),
+      check: t('I checked the test tally and reviewed the appeals step.', 'আমি পরীক্ষার ভোটের হিসাব ও আপিলের ধাপ মিলিয়ে দেখেছি।'),
     },
   };
   const status = getStatus();
@@ -269,28 +269,27 @@ export function renderCommittee(container, {
   const formatNumber = new Intl.NumberFormat(t('en-GB', 'bn-BD'));
 
   const roleSwitch = element('button', 'button button-secondary', [
-    superAdmin ? t('Switch to observer', 'পর্যবেক্ষকের ভূমিকায় ফিরুন') :
-      t('Switch to demo super admin', 'সুপার অ্যাডমিন ডেমো খুলুন'),
+    superAdmin ? t('Open observer view', 'পর্যবেক্ষকের পাতা খুলুন') :
+      t('Open super admin workspace', 'সুপার অ্যাডমিনের পাতা খুলুন'),
   ]);
   roleSwitch.type = 'button';
   roleSwitch.addEventListener('click', () => setSuperAdmin(!hasSuperAdmin()));
   const intro = element('header', 'committee-intro', [
     element('h1', '', [t('Election committee', 'নির্বাচন কমিটি')]),
     element('p', 'committee-note', [t(
-      'Use this rehearsal workspace to try opening, closing and certifying an election with fictional data.',
-      'নমুনা তথ্য দিয়ে ভোট চালু, বন্ধ আর ফল প্রকাশ করে দেখুন।',
+      'Both roles are simulated in this browser for testing.',
+      'পরীক্ষার জন্য এই ব্রাউজারেই দুটি ভূমিকা ব্যবহার করে দেখতে পারবেন।',
     )]),
     element('div', 'committee-actions', [
       element('span', 'committee-role', [
-        superAdmin ? t('Super admin preview', 'সুপার অ্যাডমিন ডেমো') :
-          t('Observer preview', 'পর্যবেক্ষকের ভিউ'),
+        superAdmin ? t('Super admin', 'সুপার অ্যাডমিন') : t('Observer', 'পর্যবেক্ষক'),
       ]),
       roleSwitch,
     ]),
   ]);
   const metrics = element('dl', 'committee-metrics', [
     element('div', 'committee-metric', [
-      element('dt', '', [t('Members on the sample roll', 'নমুনা তালিকায় ভোটার')]),
+      element('dt', '', [t('Voters on the test list', 'পরীক্ষার তালিকায় ভোটার')]),
       element('dd', '', [formatNumber.format(setup.voters.length)]),
     ]),
     element('div', 'committee-metric', [
@@ -364,18 +363,23 @@ export function renderCommittee(container, {
 
     if (status === 'closed') {
       actionPanel.append(element('p', 'committee-note', [t(
-        'Certification publishes the fictional results on the election site.',
-        'ফল প্রকাশ করলে সবাই ডেমোর হিসাব দেখতে পাবেন।',
+        'Publication makes the test results visible on the election home page.',
+        'প্রকাশ করার পর নির্বাচনের মূল পাতায় পরীক্ষার ফল দেখা যাবে।',
       )]));
     }
-    actionPanel.append(label, element('div', 'committee-actions', [advance]));
+    const controls = element('div', 'committee-actions', [advance]);
+    if (status === 'open') {
+      const ballot = element('a', 'button button-secondary', [t('Open test ballot', 'পরীক্ষার ব্যালট খুলুন')]);
+      ballot.href = '#vote';
+      controls.append(ballot);
+    }
+    actionPanel.append(label, controls);
   } else if (status === 'certified') {
     actionPanel.append(element('p', 'committee-note', [t(
-      'The sample results are available from the election homepage.',
-      'শুরুর পাতায় নমুনা ফলাফল দেখা যাবে।',
+      'The test results are available on the election home page.',
+      'নির্বাচনের মূল পাতায় পরীক্ষার ফল দেখা যাবে।',
     )]));
   }
-
   const panels = [phasePanel, schedulePanel];
   if (status === 'closed' && getTally) {
     const tally = element('dl', 'committee-table', getTally().map(({ name, position, votes }) =>
@@ -392,10 +396,10 @@ export function renderCommittee(container, {
   if (status !== 'upcoming' || !superAdmin) panels.push(actionPanel);
   if (superAdmin && (status === 'closed' || status === 'certified')) {
     panels.push(element('section', 'committee-card', [
-      element('h2', '', [t('Email routing preview', 'ইমেইল কে পাবেন')]),
+      element('h2', '', [t('Proposed email routing', 'প্রস্তাব অনুযায়ী ইমেইল কে পাবেন')]),
       element('p', 'committee-note', [
-        t('Private per-vote copy to the super admin only. This rehearsal sends no messages.',
-          'আসল ভোটে ভোটারের নাম ও পছন্দ শুধু সুপার অ্যাডমিনের ইমেইলে যাবে। এই ডেমো থেকে কোনো ইমেইল যায় না।'),
+        t('The proposed email to the super admin would list the voter’s name and selections. This test sends no email.',
+          'প্রস্তাব অনুযায়ী, ভোটারের নাম আর পছন্দ কেবল সুপার অ্যাডমিনের ইমেইলে যাবে। এই পরীক্ষায় কোনো ইমেইল পাঠানো হয় না।'),
       ]),
     ]));
   }
@@ -409,7 +413,7 @@ export function renderCommittee(container, {
   if (status !== 'upcoming' || !superAdmin) workspace.append(element('div', 'committee-grid', panels));
   if (superAdmin && status !== 'upcoming') {
     const reset = element('button', 'button button-secondary', [
-      t('Reset this rehearsal', 'ডেমো আবার শুরু করুন'),
+      t('Reset test election', 'পরীক্ষামূলক নির্বাচন রিসেট করুন'),
     ]);
     reset.type = 'button';
     reset.addEventListener('click', () => { if (hasSuperAdmin()) resetDemo(); });

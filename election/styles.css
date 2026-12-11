@@ -125,6 +125,8 @@ a { color: var(--green); }
 }
 .notice-content p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 11px; }
 .notice-content p span { color: var(--muted); }
+.test-environment-label { display: inline-flex; align-items: center; gap: 6px; }
+.test-environment-label::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #8c661a; }
 .notice-content a { font-weight: 700; text-underline-offset: .22em; }
 .notice-content a span { padding-inline-start: 3px; }
 
