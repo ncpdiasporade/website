@@ -26,6 +26,6 @@ python3 -m http.server 8123 --bind 127.0.0.1
 
 The live page also has a direct URL at `/election/live/`. Follow the navigation in the same tab after voting to see its current demo count.
 
-## July Uprising photo
+## July Uprising illustration
 
-The home page uses the website's existing cropped image of the Central Shaheed Minar gathering in Dhaka on 2 August 2024. The preview copies were resized and converted to WebP. The photo derivatives are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Original photo by Nahidhasan027](https://commons.wikimedia.org/wiki/File:Protest_in_Bangladesh_07.jpg).
+The home page uses a low-opacity editorial illustration of the Central Shaheed Minar gathering in Dhaka on 2 August 2024. ImageGen restyled the existing photograph as screen-print artwork, then the site copies were resized to WebP. The illustration is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Original photo by Nahidhasan027](https://commons.wikimedia.org/wiki/File:Protest_in_Bangladesh_07.jpg).

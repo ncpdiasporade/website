@@ -623,35 +623,31 @@ a { color: var(--green); }
 }
 
 .hero-with-july {
-  grid-template-columns: minmax(0, .9fr) minmax(285px, 1fr);
-  gap: clamp(24px, 4vw, 57px);
-  background:
-    radial-gradient(ellipse at 87% 90%, #21553c 0%, transparent 58%),
-    linear-gradient(128deg, #102d21, #0b3525);
-}
-.july-feature {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid #d5f4e34c;
-  border-radius: 15px;
-  background: #09271b;
-  box-shadow: 0 15px 34px #051b154f;
-}
-.july-feature-image { aspect-ratio: 8 / 5; overflow: hidden; background: #254637; }
-.july-feature img {
   display: block;
+  isolation: isolate;
+  background: #102f23;
+}
+.hero-with-july .july-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 52%;
+  object-position: right 49%;
+  opacity: .31;
+  pointer-events: none;
 }
-.july-feature-caption { padding: 14px 16px 13px; }
-.july-feature-context strong { display: block; color: #f3fbef; font-size: 1.01rem; }
-.july-feature-context p { margin-top: 2px; color: #dcece3; font-size: .88rem; line-height: 1.45; }
-.july-feature-credit { margin-top: 7px; color: #c1dacb; font-size: .74rem; line-height: 1.55; }
-.july-feature-credit a { color: #e3f2e7; text-underline-offset: .17em; }
-.july-feature-credit a:focus-visible { outline-color: #ffe699; }
+.hero-with-july::after {
+  inset: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(90deg, #102f23 6%, #102f2388 49%, transparent 83%);
+}
+.hero-with-july .hero-copy { max-width: 610px; }
 
 .home-overview {
   display: grid;
@@ -674,18 +670,23 @@ a { color: var(--green); }
 .home-overview .calendar-preview { color: var(--muted); }
 .home-overview .calendar-list li { border-color: var(--line); }
 .home-overview .calendar-list li[aria-current="step"] .calendar-dot { border-color: var(--green); background: var(--green); }
+.july-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px 20px; margin-top: 17px; }
 .july-archive-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 17px;
   font-size: .90rem;
   font-weight: 700;
   text-underline-offset: .20em;
 }
+.july-credits { color: var(--muted); font-size: .81rem; }
+.july-credits summary { width: fit-content; cursor: pointer; }
+.july-credits p { margin-top: 4px; max-width: 62ch; }
+.july-credits a { text-underline-offset: .15em; }
 
 @media (max-width: 760px) {
-  .hero-with-july, .home-overview { grid-template-columns: minmax(0, 1fr); }
-  .july-feature-caption { padding: 11px 12px; }
+  .hero-with-july .july-backdrop { opacity: .22; }
+  .hero-with-july::after { background: linear-gradient(90deg, #102f23aa, #102f2322); }
+  .home-overview { grid-template-columns: minmax(0, 1fr); }
   .home-overview { margin-top: 18px; }
 }

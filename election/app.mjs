@@ -14,7 +14,7 @@ const routes = new Set(['home', 'candidates', 'rules', 'help', 'vote', 'results'
 const portalPath = new URL('./', import.meta.url).pathname;
 const livePath = `${portalPath}live/`;
 const chapterMark = `${portalPath}assets/chapter-mark.png`;
-const julyPhoto = `${portalPath}assets/july-uprising-shaheed-minar`;
+const julyIllustration = `${portalPath}assets/july-hero-illustration`;
 const emptySetup = () => ({ voters: [], candidates: [], observers: [] });
 let language = document.documentElement.lang === 'bn' ? 'bn' : 'en';
 try {
@@ -304,27 +304,26 @@ function calendarItem(label, date, isCurrent) {
   </li>`;
 }
 
-function julyFeature() {
-  return `<figure class="july-feature" data-motion-story>
-    <div class="july-feature-image">
-      <img src="${julyPhoto}-720.webp" srcset="${julyPhoto}-720.webp 720w, ${julyPhoto}-1200.webp 1200w"
-        sizes="(max-width: 760px) calc(100vw - 80px), 510px" width="720" height="542" fetchpriority="high"
-        alt="${t('People with banners and umbrellas gather at the Central Shaheed Minar.',
-          'কেন্দ্রীয় শহীদ মিনারে ব্যানার আর ছাতা হাতে মানুষের জমায়েত।')}">
-    </div>
-    <figcaption class="july-feature-caption">
-      <div class="july-feature-context">
-        <strong>${t('July Uprising 2024', 'জুলাই গণঅভ্যুত্থান ২০২৪')}</strong>
-        <p>${t('Central Shaheed Minar, Dhaka', 'কেন্দ্রীয় শহীদ মিনার, ঢাকা')}
-          <span aria-hidden="true">·</span> <time datetime="2024-08-02">${t('2 August 2024', '২ আগস্ট ২০২৪')}</time></p>
-      </div>
-      <p class="july-feature-credit">
-        <a href="https://commons.wikimedia.org/wiki/File:Protest_in_Bangladesh_07.jpg">Nahidhasan027</a>
-        <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>
-        <span aria-hidden="true">·</span> ${t('Cropped and resized', 'ওয়েবের জন্য কাটা ও ছোট করা')}
+function julyBackdrop() {
+  return `<img class="july-backdrop" src="${julyIllustration}-720.webp"
+    srcset="${julyIllustration}-720.webp 720w, ${julyIllustration}-1440.webp 1440w"
+    sizes="(max-width: 760px) calc(100vw - 36px), (max-width: 1184px) calc(100vw - 64px), 1120px"
+    width="720" height="360" alt="" aria-hidden="true" fetchpriority="high" data-motion-story>`;
+}
+
+function julyLinks() {
+  return `<div class="july-links">
+    <a class="july-archive-link" href="https://ncpdagermany.de/july-uprising/">${t('Explore the July Uprising archive', 'জুলাই গণঅভ্যুত্থানের আর্কাইভ দেখুন')} <span aria-hidden="true">↗</span></a>
+    <details class="july-credits">
+      <summary>${t('Illustration credit', 'ইলাস্ট্রেশনের ক্রেডিট')}</summary>
+      <p>${t('AI-assisted illustration of the Central Shaheed Minar gathering in Dhaka on 2 August 2024.',
+        '২০২৪ সালের ২ আগস্ট ঢাকার কেন্দ্রীয় শহীদ মিনারের জমায়েত নিয়ে এআই দিয়ে তৈরি ইলাস্ট্রেশন।')}
+        ${t('Adapted from a photo by', 'ছবি থেকে আঁকা হয়েছে। ছবি তুলেছেন')}
+        <a href="https://commons.wikimedia.org/wiki/File:Protest_in_Bangladesh_07.jpg">Nahidhasan027</a>.
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">CC BY-SA 4.0</a>.
       </p>
-    </figcaption>
-  </figure>`;
+    </details>
+  </div>`;
 }
 
 function home() {
@@ -347,6 +346,7 @@ function home() {
   return `
     <div class="shell home-layout">
       <section class="hero hero-with-july" aria-labelledby="election-title">
+        ${julyBackdrop()}
         <div class="hero-copy">
           ${statusMark(status)}
           <h1 id="election-title">${localized(election.name)}</h1>
@@ -356,7 +356,6 @@ function home() {
             ${destination === 'live' ? '' : `<a class="hero-live-link" href="${livePath}">${t('Live count', 'ভোটের হিসাব')} <span aria-hidden="true">↗</span></a>`}
           </div>
         </div>
-        ${julyFeature()}
       </section>
       <div class="home-overview">
         <section class="calendar-panel" aria-labelledby="calendar-title">
@@ -385,7 +384,7 @@ function home() {
           </div>
         </section>
       </div>
-      <a class="july-archive-link" href="https://ncpdagermany.de/july-uprising/">${t('Explore the July Uprising archive', 'জুলাই গণঅভ্যুত্থানের আর্কাইভ দেখুন')} <span aria-hidden="true">↗</span></a>
+      ${julyLinks()}
     </div>`;
 }
 
