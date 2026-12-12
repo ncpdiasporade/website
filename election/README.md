@@ -1,31 +1,18 @@
-# NCP Diaspora Alliance Germany election portal test environment
+# NCP Diaspora Alliance Germany Election Portal
 
-A static bilingual test environment on GitHub Pages. It shows the voting journey with sample data, from setup to the count and final test results.
+The public portal offers two distinct entry points in Bangla and English.
 
-## Try it
+- **Practice Election** opens `practice/`, a browser-only rehearsal for setup, ballots, timing, observer access and results. Keep it in one browser tab, use only sample data, and refresh to reset. [Practice walkthrough](practice/README.md)
+- **Official Election** opens the election committee's approved voting service when that service is ready for the announced election. The default configuration gives no ballot link and accepts no real votes.
 
-1. Select **Set up a test election**, then **Open super admin workspace → Load test data**. To test importing, download the two sample PDFs and upload them separately. Add 3 to 5 distinct sample observer addresses, one per line.
-2. Check the setup and select **Start test voting**. The default window is 30 minutes. The test administrator can end it early.
-3. Select **Open test ballot** in the same tab. Select **Use test invitation** to fill the sample username and password, then sign in. Each invitation expires 10 minutes after voting opens or once redeemed. A voter already signed in may submit until voting closes.
-4. Choose one candidate per position, agree to the notice, review your choices and submit. Change between **English** and **বাংলা** at any step. The receipt can open the next fictional invitation.
-5. In the same tab, open **Live count** to see candidate totals. End voting and publish test results from the admin page. Select **Open observer view** to check the read-only view.
+## Hosting
 
-Refreshing resets the test. Voter and candidate lists, sample invitations, and counts stay only in the open tab. The only browser storage used is the language preference for that session. The disclosure shows how the proposed named email delivery would be explained to a voter. Actual voter sign-in, email, and a count shared across devices require a private server-side service.
+Deploy this folder as the root of the dedicated election site. The same files also work under `/election/` on the main website. For a local preview, run `python3 -m http.server 8123 --bind 127.0.0.1` from the directory above `election/`, then open `http://localhost:8123/election/`.
 
-## PDF imports
+## Adding an official election
 
-Use text PDFs that follow the downloadable examples. Keep one row per person and repeat the same column header on each page. The importer supports PDFs up to 5 MiB, 40 pages and 1,000 data rows. Export from a spreadsheet as a PDF with selectable text. Scanned PDFs, password-protected PDFs and files with invalid or duplicate rows are rejected. Use only sample records in the test environment.
+The portal links to a separate authenticated ballot service. The committee should first verify its rules, roster, invitation and recovery procedures, observer access, count and publication policy in that service. Test the final setup across different devices using sample accounts. After the approved election is open in the service, update `official-election.mjs` to set `status: 'open'` and provide its public absolute HTTPS entry URL. Move the status to `closed` as soon as voting ends. The ballot service must enforce its own opening and closing times independently of this link. Use a public entry URL without any individual token.
 
-## Review locally
+Keep voter names, invitations, identity checks and ballots out of this public repository. If the contest requires a secret ballot, the voting service must keep voters' choices unlinkable to their identities. An election that permits named records needs approved recipient, access and retention rules before activation.
 
-Run from the repository root, then open `http://localhost:8123/election/`.
-
-```sh
-python3 -m http.server 8123 --bind 127.0.0.1
-```
-
-The count has a direct URL at `/election/live/`. Follow the navigation in the same tab after voting to see its current test count.
-
-## July Uprising illustration
-
-The home page uses a low-opacity editorial illustration of the Central Shaheed Minar gathering in Dhaka on 2 August 2024. ImageGen restyled the existing photograph as screen-print artwork, then the site copies were resized to WebP. The illustration is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Original photo by Nahidhasan027](https://commons.wikimedia.org/wiki/File:Protest_in_Bangladesh_07.jpg).
+The illustration credit is displayed in the portal footer and documented in the practice site's README.

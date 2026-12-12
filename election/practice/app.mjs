@@ -12,6 +12,7 @@ const skipLink = document.querySelector('.skip-link');
 
 const routes = new Set(['home', 'candidates', 'rules', 'help', 'vote', 'results', 'live', 'committee']);
 const portalPath = new URL('./', import.meta.url).pathname;
+const officialPortalPath = new URL('../', import.meta.url).pathname;
 const livePath = `${portalPath}live/`;
 const chapterMark = `${portalPath}assets/chapter-mark.png`;
 const julyIllustration = `${portalPath}assets/july-hero-illustration`;
@@ -277,7 +278,7 @@ function renderChrome(current) {
   });
   notice.innerHTML = `
     <div class="shell notice-content">
-      <p><strong class="test-environment-label">${t('Test environment', 'পরীক্ষামূলক সাইট')}</strong>
+      <p><strong class="test-environment-label">${t('Practice election', 'অনুশীলনের ভোট')}</strong>
         <span>${t('Use sample data in one browser tab. Email delivery is off.', 'একই ট্যাবে নমুনা তথ্য দিয়ে পরীক্ষা করুন। এখান থেকে ইমেইল যায় না।')}</span></p>
       <a href="${pageHref('committee')}"${current === 'committee' ? ' aria-current="page"' : ''}>
         ${t('Admin & observers', 'অ্যাডমিন ও পর্যবেক্ষক')} <span aria-hidden="true">→</span>
@@ -287,7 +288,7 @@ function renderChrome(current) {
     <div class="shell footer-layout">
       <div class="footer-brand"><img src="${chapterMark}" width="38" height="38" alt="">
         <span>${localized(election.chapter)}</span></div>
-      <a href="https://ncpdagermany.de/">${t('Main website', 'মূল ওয়েবসাইট')} <span aria-hidden="true">↗</span></a>
+      <a href="${officialPortalPath}">${t('Election portal', 'নির্বাচন পোর্টাল')} <span aria-hidden="true">↗</span></a>
     </div>`;
 }
 
